@@ -152,3 +152,7 @@ Aba separada, papel distinto de Banco de Copies: aquele existe pra gerar ideia d
 ## Se faltar credencial ou o fluxo quebrar
 
 Não tente recriar Service Account sozinho sem aprovação explícita — é infraestrutura que precisa confirmação antes de rodar. Avise o usuário e pare.
+
+## Dado de lead fora do git
+
+- **Dado de lead nunca entra no git**, nem em repositório privado: nome, telefone, e-mail e mensagem ficam na planilha ou em arquivo ignorado. Script só lê o dado, nunca o leva escrito no código. Caso real é descrito sem nome; exemplo usa `{Nome}` e telefone fictício
