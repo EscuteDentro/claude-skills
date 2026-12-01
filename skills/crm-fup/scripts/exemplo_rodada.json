@@ -1,0 +1,15 @@
+{
+  "fup": [
+    {"nome": "Pessoa Exemplo Lead", "telefone": "5511900001234", "data_primeira": "2020-01-01", "data_ultima": "2020-01-02",
+     "quem_mandou": "Lead", "status": "Responder", "observacao": "Linha fictícia", "trecho": "Mensagem fictícia"}
+  ],
+  "dores_desejos": [
+    {"Data": "2020-01-02", "Canal": "zap", "Dores e/ou Desejos": "Desejo", "Categoria": "Outro", "Tema": "tema fictício",
+     "Nome": "Pessoa Exemplo", "Id": "5511900001234", "Contexto": "Contexto fictício", "Frase literal": "Frase fictícia"}
+  ],
+  "objecoes": [
+    {"Data": "2020-01-02", "Canal": "zap", "Objeção": "Objeção fictícia", "Nome": "Pessoa Exemplo", "Id": "5511900001234",
+     "Frase literal": "Frase fictícia", "Resposta dada": "Resposta fictícia", "Superada?": "Não sei"}
+  ],
+  "celulas": []
+}

@@ -26,10 +26,10 @@ pra ISO antes de comparar.
 import json
 import re
 import sys
-from pathlib import Path
 
 from sheets_client import get_all_rows
 import config
+from dados_crm import caminho
 from captura import is_sistema, load_captura
 from identidade import CANAL_PADRAO, ID_HEADER_POR_CANAL, canon_id, nome_para_ids_zap
 
@@ -157,8 +157,9 @@ def diff(captura_path):
         print("  Alinhar: python3 fup_update_rows.py --alinhar-nomes diff_resultado.json")
 
     out = {"novos": novos, "mudados": mudados, "nomes_divergentes": nomes_divergentes}
-    Path("diff_resultado.json").write_text(json.dumps(out, ensure_ascii=False, indent=2))
-    print("\nLista de quem precisa ser aberto salva em diff_resultado.json")
+    destino = caminho("diff_resultado.json")
+    destino.write_text(json.dumps(out, ensure_ascii=False, indent=2))
+    print(f"\nLista de quem precisa ser aberto salva em {destino}")
     return out
 
 

@@ -8,6 +8,8 @@ reescrito à mão vira falso "mudou".
 import json
 import re
 
+from dados_crm import caminho
+
 # Avisos do próprio aplicativo: aparecem como última linha da conversa sem
 # ninguém ter escrito nada. Nunca contam como atividade.
 SISTEMA_RE = re.compile(
@@ -25,7 +27,7 @@ def is_sistema(trecho):
 
 
 def load_captura(path):
-    with open(path) as f:
+    with open(caminho(path)) as f:
         return json.load(f)
 
 

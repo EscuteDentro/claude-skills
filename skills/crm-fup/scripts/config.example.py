@@ -26,6 +26,11 @@ BANCO_OBJECOES_TAB = "Banco de Objeções"
 # esse arquivo em lugar nenhum -- fica fora de qualquer repositório git.
 SERVICE_ACCOUNT_KEY_PATH = "{caminho/fora/do/repo/service-account.json}"
 
+# Pasta dos arquivos com dado de lead (captura, achados, rodada, diff). Fica
+# fora de qualquer repositório git: os scripts recusam pasta dentro de um.
+# De preferência num lugar com backup seu.
+PASTA_DADOS = "~/Documents/CRM - dados"
+
 # Opcional: token OAuth do Google Contatos (o mesmo OAUTH_TOKEN_PATH do
 # crm-lead). Com ele, o diff casa a conversa com a linha da FUP pelo telefone
 # (o nome exibido no WhatsApp é o nome do contato Google), em vez de pelo

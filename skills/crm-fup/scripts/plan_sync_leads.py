@@ -18,6 +18,7 @@ import json
 import sys
 
 from sheets_client import get_all_rows
+from dados_crm import caminho
 from identidade import canon_tel
 import config
 
@@ -38,7 +39,7 @@ def plan(achados_path):
         if tel:
             by_phone.setdefault(canon_tel(tel), []).append(row_num)
 
-    with open(achados_path) as f:
+    with open(caminho(achados_path)) as f:
         achados = json.load(f)
 
     proposals, skipped_anchored, skipped_filled, skipped_comprou = [], [], [], []

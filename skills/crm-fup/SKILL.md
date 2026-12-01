@@ -39,7 +39,7 @@ Mesmo desenho do `crm-lead`: nunca contata quem não deu consentimento, nunca en
 
 ### 1. Captura barata da lista (1 busca, sem abrir nada)
 
-Abrir WhatsApp Web, buscar `config.MARCADOR_BUSCA_WHATSAPP` na busca, rolar até o fim, e ler o texto da página. Parsear manualmente (o texto de busca do WhatsApp é irregular demais pra regex confiável — nomes com badge de avatar, tags de arquivada/não lida intercaladas) em uma lista de `{nome, data, trecho}` por contato, resolvendo datas relativas ("Ontem", "quarta-feira") pra data absoluta usando a data de hoje. Salvar como JSON (ex: `captura_YYYY-MM-DD.json` — já no `.gitignore` desta pasta, nunca commitar captura real).
+Abrir WhatsApp Web, buscar `config.MARCADOR_BUSCA_WHATSAPP` na busca, rolar até o fim, e ler o texto da página. Parsear manualmente (o texto de busca do WhatsApp é irregular demais pra regex confiável — nomes com badge de avatar, tags de arquivada/não lida intercaladas) em uma lista de `{nome, data, trecho}` por contato, resolvendo datas relativas ("Ontem", "quarta-feira") pra data absoluta usando a data de hoje. Salvar como `captura_AAAA-MM-DD.json` em `config.PASTA_DADOS`, fora do repositório.
 
 **Trecho sempre literal, copiado da lista.** O diff da próxima rodada compara contra ele: trecho resumido, parafraseado ou com reticências postas à mão vira falso "mudou" em toda rodada seguinte. Prévia vazia (mídia, mensagem apagada) fica `""`. Aviso do aplicativo (conta comercial, mensagens temporárias) entra como veio: o diff reconhece e ignora.
 
@@ -50,16 +50,21 @@ Ignorar contatos que claramente não são leads reais (ex: nome de comércio que
 ### 2. Diff contra o estado gravado
 
 ```bash
-cd scripts && python3 fup_diff.py captura_YYYY-MM-DD.json
+cd scripts && python3 fup_diff.py captura_AAAA-MM-DD.json
 ```
 
 Gera `diff_resultado.json` com quem é novo e quem mudou (data OU trecho diferente do gravado — mensagem nova no mesmo dia já muda o trecho, então entra no diff mesmo sem mudar a data). Reporte os números pro usuário antes de continuar.
+
+**Dado e código separados**
+- Todo arquivo com dado de lead fica em `config.PASTA_DADOS`, fora do git: `captura_AAAA-MM-DD.json`, `achados_AAAA-MM-DD.json`, `rodada_AAAA-MM-DD.json` e `diff_resultado.json`
+- Passar só o nome do arquivo: os scripts procuram nessa pasta (`scripts/dados_crm.py`) e recusam arquivo dentro de repositório git
+- Os scripts são fixos. Nunca criar script por rodada nem pôr dado em `python3 -c`: o que muda a cada rodada vai no JSON. Falta uma função: melhorar o script fixo, testando com `exemplo_rodada.json`
 
 **Chave do casamento: par `(canal, id)`, nunca o Nome** (`scripts/identidade.py`). O id não muda; o nome muda (rename, sufixo de mês, sobrenome).
 - Canal `zap`: id é o telefone na forma canônica (só dígitos; número BR sem o 9 extra). A lista do WhatsApp só mostra nome, então a ponte nome → telefone vem do Google Contatos (`config.OAUTH_TOKEN_PATH`, opcional). Sem a ponte, ou pra contato fora do Google Contatos, o casamento cai pro Nome.
 - **Canal novo (Instagram, TikTok...) muda a chave**: criar a coluna de id do canal na aba FUP, registrar em `ID_HEADER_POR_CANAL`, e gravar `canal` + `id` (ex: `@usuario`) em cada item da captura. Sem isso o lead do canal novo casa só por Nome e volta o falso "novo".
 - Saída extra do diff, tratar antes de abrir conversa:
-	- `nomes_divergentes`: mesma pessoa com Nome diferente na FUP. Alinhar com `python3 fup_update_rows.py --alinhar-nomes diff_resultado.json` (só escreve Nome)
+	- `nomes_divergentes`: mesma pessoa com Nome diferente na FUP. Alinhar com `python3 fup_update_rows.py --alinhar-nomes diff_resultado.json` (prévia; `--executar` grava, só o Nome)
 	- `ATENÇÃO: N pessoa(s) com 2 linhas na FUP`: fundir na linha com dado real e apagar a outra antes de seguir
 	- Aviso de sistema como última linha: ignorado, não abrir
 
@@ -89,28 +94,23 @@ Pra cada contato do lote:
 
 Mostrar pro usuário: linhas novas/atualizadas propostas pra FUP, linhas novas propostas pra Dores e Desejos, linhas novas propostas pra Objeções, e o que vai sincronizar de volta pra aba de leads. Só escrever após confirmação.
 
-```python
-from fup_update_rows import apply_updates
-apply_updates([...], "captura_YYYY-MM-DD.json")
+Criar `rodada_AAAA-MM-DD.json` em `config.PASTA_DADOS` com a ferramenta de escrita (nunca por comando) e rodar:
+
+```bash
+python3 gravar_rodada.py rodada_AAAA-MM-DD.json              # prévia, não grava
+python3 gravar_rodada.py rodada_AAAA-MM-DD.json --executar   # só depois da confirmação
 ```
 
-Passar sempre a captura da rodada: `apply_updates` grava o trecho literal da lista por cima do que vier digitado no update. Linha existente é casada pelo telefone canônico (com e sem o 9 é a mesma linha).
-
-```python
-from dores_desejos_add_rows import add_rows
-add_rows([...])
-```
-
-```python
-from objecoes_add_rows import add_rows
-add_rows([...])
-```
+- Formato: `scripts/exemplo_rodada.json` (fictício, só prévia). Seções: `captura`, `fup`, `dores_desejos`, `objecoes` (colunas pelo nome; `#` é automático) e `celulas` (ajuste em linha existente de qualquer aba, achada pelo telefone)
+- `Converteu?` e `Superada?` só recebem "Sim" com confirmação explícita (texto da pessoa ou campo confirmado em outra fonte), nunca por inferência. `Superada?` só recebe "Não" se a pessoa disse que não seguiu; sem resposta, "Não sei"
+- Informar sempre a `captura`: ela grava o trecho literal da lista. Linha existente é casada pelo telefone canônico (com e sem o 9 é a mesma linha)
+- Depois de gravar, não rodar de novo com `--executar`: as linhas novas de Dores e Desejos e Objeções seriam duplicadas
 
 ### 5. Sync de volta pra aba de leads (mesmo padrão dry-run → confirmar → escrever)
 
 ```bash
-python3 plan_sync_leads.py achados.json
-python3 execute_sync_leads.py achados.json
+python3 plan_sync_leads.py achados_AAAA-MM-DD.json
+python3 execute_sync_leads.py achados_AAAA-MM-DD.json
 ```
 
 Só preenche `Status CRM` pra quem está vazio (nunca sobrescreve valor humano, nunca escreve em linha já marcada como compra). Telefone com mais de uma linha na aba de leads (grupo de duplicata): grupo inteiro vazio ganha a âncora na linha `Duplicado = 1` e `Ver linha N` nas demais; grupo com alguma linha já preenchida é pulado (âncora existe, ligar o resto é do `crm-lead`).
@@ -125,11 +125,11 @@ Quantos novos, quantos mudaram, distribuição de Status, quantas linhas novas e
 
 ## Banco de Copies — síntese pra uso direto em copy (opcional)
 
-Aba separada, não populada automaticamente pelo fluxo principal — síntese exige leitura humana/IA pra agrupar por padrão, não só contagem de string. Editar `scripts/banco_copies_popular.py` (é um template, ROWS é exemplo) e rodar manualmente quando Dores e Desejos tiver crescido o suficiente pra valer revisão dos agrupamentos. Ver o docstring do arquivo pras regras de agrupamento (Categoria como eixo primário, "leads distintos" separado de "linhas", relato indireto nunca vira citação direta). Se você tiver um manual de hooks (`config.MANUAL_HOOKS_PATH`), aplicar a mecânica dele no campo "Hook sugerido" — hook forte é sensorial e específico, nunca frase que serviria pra qualquer pessoa em qualquer situação.
+Aba separada, não populada automaticamente pelo fluxo principal — síntese exige leitura humana/IA pra agrupar por padrão, não só contagem de string. Escrever a síntese num JSON em `config.PASTA_DADOS` e gravar com `scripts/banco_copies_popular.py` (prévia; `--executar` só depois da confirmação) quando Dores e Desejos tiver crescido o suficiente pra valer revisão dos agrupamentos. Ver o docstring do arquivo pras regras de agrupamento (Categoria como eixo primário, "leads distintos" separado de "linhas", relato indireto nunca vira citação direta). Se você tiver um manual de hooks (`config.MANUAL_HOOKS_PATH`), aplicar a mecânica dele no campo "Hook sugerido" — hook forte é sensorial e específico, nunca frase que serviria pra qualquer pessoa em qualquer situação.
 
 ## Banco de Objeções — síntese pra estudo de argumentação de venda (opcional)
 
-Aba separada, papel distinto de Banco de Copies: aquele existe pra gerar ideia de anúncio/conteúdo (hook), este existe pra estudar e melhorar a argumentação de venda 1:1. Mesma disciplina de Banco de Copies — não populada automaticamente, síntese exige leitura humana/IA. Rodar `scripts/banco_objecoes_criar_tab.py` uma vez pra criar a aba (só cabeçalho), depois popular manualmente (mesmo espírito de `banco_copies_popular.py` — adapte um script parecido) quando Objeções tiver massa real o suficiente pra generalizar um padrão.
+Aba separada, papel distinto de Banco de Copies: aquele existe pra gerar ideia de anúncio/conteúdo (hook), este existe pra estudar e melhorar a argumentação de venda 1:1. Mesma disciplina de Banco de Copies — não populada automaticamente, síntese exige leitura humana/IA. Rodar `scripts/banco_objecoes_criar_tab.py` uma vez pra criar a aba (só cabeçalho), depois popular manualmente (mesmo modelo do `banco_copies_popular.py`: síntese no JSON, nunca no script) quando Objeções tiver massa real o suficiente pra generalizar um padrão.
 
 **Schema**: `Categoria | Objeção padrão | Leads distintos | Fontes (linhas Objeções) | Caminho eficaz | Frase(s) de referência | Observação`.
 
@@ -155,4 +155,4 @@ Não tente recriar Service Account sozinho sem aprovação explícita — é inf
 
 ## Dado de lead fora do git
 
-- **Dado de lead nunca entra no git**, nem em repositório privado: nome, telefone, e-mail e mensagem ficam na planilha ou em arquivo ignorado. Script só lê o dado, nunca o leva escrito no código. Caso real é descrito sem nome; exemplo usa `{Nome}` e telefone fictício
+- **Dado de lead nunca entra no git**, nem em repositório privado: nome, telefone, e-mail e mensagem ficam na planilha ou em `config.PASTA_DADOS`, fora do repositório. Script só lê o dado, nunca o leva escrito no código. Caso real é descrito sem nome; exemplo usa `{Nome}` e telefone fictício

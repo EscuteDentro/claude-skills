@@ -15,14 +15,14 @@ CRM efetivo de recuperação de venda por WhatsApp: verifica status de conversa 
    ```bash
    pip install -r scripts/requirements.txt
    ```
-3. Copiar `scripts/config.example.py` pra `scripts/config.py`. Se já tem `crm-lead` instalado, reaproveite `SHEET_ID` e `SERVICE_ACCOUNT_KEY_PATH` do config dele — são os mesmos. Preencha as variáveis novas (nomes de aba, marcador de busca do WhatsApp, categorias).
+3. Copiar `scripts/config.example.py` pra `scripts/config.py`. Se já tem `crm-lead` instalado, reaproveite `SHEET_ID` e `SERVICE_ACCOUNT_KEY_PATH` do config dele — são os mesmos. Preencha as variáveis novas (pasta de dados fora de qualquer repositório git, nomes de aba, marcador de busca do WhatsApp, categorias).
 4. Rodar uma vez, na instalação:
    ```bash
    python3 scripts/fup_criar_tab.py
    python3 scripts/dores_desejos_criar_tab.py
    python3 scripts/objecoes_criar_tab.py
    ```
-5. Ferramentas de síntese opcionais, só se for usá-las: "Banco de Copies" (crie a aba manualmente, o script `banco_copies_popular.py` escreve nela mas não a cria sozinho) e "Banco de Objeções" (`python3 scripts/banco_objecoes_criar_tab.py` cria a aba vazia).
+5. Ferramentas de síntese opcionais, só se for usá-las: "Banco de Copies" (crie a aba manualmente, o script `banco_copies_popular.py` grava nela a síntese lida de um JSON, mas não a cria) e "Banco de Objeções" (`python3 scripts/banco_objecoes_criar_tab.py` cria a aba vazia).
 
 ## Uso
 
