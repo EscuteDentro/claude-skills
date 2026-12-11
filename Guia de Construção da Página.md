@@ -263,6 +263,7 @@ Toda alteração na LP, de copy, CSS, HTML, schema ou arquivos auxiliares, deve 
 | **Schema sync** | Ao alterar FAQ, campo `text` do JSON-LD FAQPage muda junto; ao alterar VSL, `VideoObject` muda junto |
 | **IDs de seção** | Novos `<section>` precisam de `id="secao-*"`: usados pelos scroll markers de tracking e por links internos de FAQ |
 | **Acessibilidade** | `:focus-visible` visível em todos os interativos; `aria-modal` + `aria-labelledby` em modais; `aria-label` em SVGs e facades; `alt` correto em todas as imagens; `@media (prefers-reduced-motion)` desativa animações |
+| **Conversão e confiança** | Primeira tela diz o que é e o que fazer (74% da atenção fica nas 2 primeiras telas); informação antes do pedido: preço, condições e contato visíveis cedo, nada de cadastro ou quiz antes do valor; botão que nomeia o passo real (nunca "Saiba mais"); nenhum padrão enganoso (custo escondido, caixa pré-marcada de marketing, contador falso); formulário só com o que se justifica. Fonte: pesquisas do Nielsen Norman Group (nngroup.com: scrolling-and-attention, get-started, trustworthy-design, deceptive-patterns, eas-framework-simplify-forms) |
 
 ---
 
